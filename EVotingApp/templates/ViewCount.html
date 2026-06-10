@@ -1,0 +1,150 @@
+{% load static %}
+<html>
+<head>
+<title>E-Voting System Using Ethereum Blockchain</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link href="{% static 'default.css' %}" rel="stylesheet" type="text/css" media="screen" />
+<link href="{% static 'dashboard.css' %}" rel="stylesheet" type="text/css" media="screen" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div id="wrapper">
+  <div id="header">
+    <div id="logo">
+      <h1><font color="orange" size=6>E-Voting System Using Ethereum Blockchain</font></h1>
+	  <marquee><font color="pink" size=4>E-Voting System Using Ethereum Blockchain</font></marquee>
+    </div>
+  </div>
+  <div id="menu">
+    <ul>
+      <li><a href="{% url 'ViewCount' %}">View Vote Count</a></li>
+      <li><a href="{% url 'index' %}">Logout</a></li>
+    </ul>
+  </div>
+  <div id="page">
+    <div id="content">
+      <div class="post">
+        <div class="title">
+          <h2>Live Election Results</h2>
+        </div>
+        <div class="entry">
+          {% if error %}
+          <p class="dash-error">{{ error }}</p>
+          {% else %}
+          <div class="dashboard">
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="stat-label">TOTAL VOTES CAST</div>
+                <div class="stat-value">{{ total_votes }}</div>
+                <div class="stat-sub">on blockchain</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">REGISTERED VOTERS</div>
+                <div class="stat-value">{{ registered_voters }}</div>
+                <div class="stat-sub">in database</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">CANDIDATES</div>
+                <div class="stat-value">{{ num_candidates }}</div>
+                <div class="stat-sub">contesting</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">LEADING MAJORITY</div>
+                <div class="stat-value">{{ leading_margin }}</div>
+                <div class="stat-sub">vote advantage</div>
+              </div>
+            </div>
+
+            <div class="leader-banner">
+              <div class="leader-trophy">&#127942;</div>
+              <div class="leader-info">
+                <div class="leader-tag">{{ leader_label }}</div>
+                <div class="leader-name">{{ leader_name }}</div>
+                {% if leader_symbol %}
+                <div class="leader-party">
+                  <img src="/static/symbols/{{ leader_symbol }}" alt="{{ leader_party }}" />
+                  <span>{{ leader_party }}</span>
+                </div>
+                {% endif %}
+              </div>
+              <div class="majority-box">
+                <div class="majority-label">MAJORITY LEAD</div>
+                <div class="majority-value">{{ leading_margin }}</div>
+                <div class="majority-sub">votes ahead of 2nd place</div>
+              </div>
+            </div>
+
+            <div class="charts-row">
+              <div class="chart-card">
+                <div class="chart-title">&#128202; VOTE DISTRIBUTION &mdash; BAR CHART</div>
+                <canvas id="barChart"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">&#128308; VOTE SHARE &mdash; PIE CHART</div>
+                <canvas id="pieChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <script>
+            const labels = {{ chart_labels|safe }};
+            const values = {{ chart_values|safe }};
+            const colors = {{ chart_colors|safe }};
+
+            new Chart(document.getElementById('barChart'), {
+              type: 'bar',
+              data: {
+                labels: labels,
+                datasets: [{
+                  label: 'Votes',
+                  data: values,
+                  backgroundColor: colors,
+                  borderRadius: 6,
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1, color: '#9ca3af' },
+                    grid: { color: '#2a2a2a' }
+                  },
+                  x: {
+                    ticks: { color: '#9ca3af', maxRotation: 25 },
+                    grid: { display: false }
+                  }
+                }
+              }
+            });
+
+            new Chart(document.getElementById('pieChart'), {
+              type: 'doughnut',
+              data: {
+                labels: labels,
+                datasets: [{
+                  data: values,
+                  backgroundColor: colors,
+                  borderWidth: 0,
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: {
+                    position: 'right',
+                    labels: { color: '#d1d5db', boxWidth: 14, padding: 14 }
+                  }
+                }
+              }
+            });
+          </script>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+- [x] Modify EVotingApp/apps.py to clear data.txt on app startup
